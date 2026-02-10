@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  api-router:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: api-router
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOST=0.0.0.0
+      - DATABASE_PATH=./database/router.db
+      - LOG_LEVEL=info
+      - API_KEY_SALT=change-this-to-a-random-salt-in-production
+      - DEFAULT_WEIGHT=10
+    volumes:
+      - ./database:/app/database
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
